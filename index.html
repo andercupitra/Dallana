@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hola Dallana ✨</title>
+
+  <!-- Google Fonts: Cormorant Garamond (elegante) + DM Sans (moderno) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================
+       VARIABLES Y RESET GLOBAL
+    ===================================================== */
+    :root {
+      --black:       #04050d;
+      --deep-blue:   #080c1f;
+      --navy:        #0d1235;
+      --purple:      #3b2a6e;
+      --violet:      #6c3fc5;
+      --rose:        #c96ba8;
+      --pink-glow:   #e89dce;
+      --white:       #f0eaf8;
+      --star-white:  rgba(255,255,255,0.9);
+      --glass-bg:    rgba(255,255,255,0.05);
+      --glass-border:rgba(255,255,255,0.12);
+      --font-display:'Cormorant Garamond', serif;
+      --font-body:   'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* =====================================================
+       CANVAS DE ESTRELLAS (fondo animado)
+    ===================================================== */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* =====================================================
+       NEBULOSAS DE FONDO
+    ===================================================== */
+    .nebula {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .nebula-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, #6c3fc5, transparent 70%);
+      top: -150px; left: -150px;
+      animation: nebulaDrift 18s ease-in-out infinite alternate;
+    }
+    .nebula-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, #c96ba8, transparent 70%);
+      bottom: -100px; right: -100px;
+      animation: nebulaDrift 22s ease-in-out infinite alternate-reverse;
+    }
+    .nebula-3 {
+      width: 350px; height: 350px;
+      background: radial-gradient(circle, #1a2a8c, transparent 70%);
+      top: 40%; left: 50%;
+      animation: nebulaDrift 15s ease-in-out infinite alternate;
+    }
+    @keyframes nebulaDrift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(40px, 30px) scale(1.1); }
+    }
+
+    /* =====================================================
+       MÚSICA
+    ===================================================== */
+    /* Reemplaza musica.mp3 con tu archivo de audio */
+    #music { display: none; }
+
+    /* =====================================================
+       SECCIÓN 1 – LANDING SCREEN
+    ===================================================== */
+    #landing {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .landing-eyebrow {
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--pink-glow);
+      opacity: 0;
+      animation: fadeUp 1s 0.3s forwards;
+      margin-bottom: 1.2rem;
+    }
+
+    .landing-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5rem, 12vw, 8rem);
+      font-weight: 300;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 0%, var(--pink-glow) 50%, var(--violet) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      opacity: 0;
+      animation: fadeUp 1s 0.6s forwards;
+      margin-bottom: 1rem;
+    }
+
+    .landing-sub {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      color: rgba(240,234,248,0.65);
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 1s 0.9s forwards;
+      margin-bottom: 3rem;
+    }
+
+    /* Botón principal */
+    .btn-start {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 1rem 2.6rem;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 100px;
+      background: linear-gradient(135deg, rgba(108,63,197,0.4), rgba(201,107,168,0.3));
+      backdrop-filter: blur(12px);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      overflow: hidden;
+      opacity: 0;
+      animation: fadeUp 1s 1.2s forwards;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .btn-start::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(108,63,197,0.6), rgba(201,107,168,0.5));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-start:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(201,107,168,0.35); }
+    .btn-start:hover::before { opacity: 1; }
+    .btn-start span { position: relative; z-index: 1; }
+
+    /* Partículas flotantes decorativas landing */
+    .float-particle {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      pointer-events: none;
+      animation: floatParticle linear infinite;
+    }
+    @keyframes floatParticle {
+      from { transform: translateY(0) scale(1); opacity: 0.6; }
+      50%  { opacity: 1; }
+      to   { transform: translateY(-80px) scale(0.3); opacity: 0; }
+    }
+
+    /* =====================================================
+       ANIMACIÓN COHETE – OVERLAY DE TRANSICIÓN
+    ===================================================== */
+    #rocket-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--black);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+    #rocket-overlay.active { opacity: 1; pointer-events: all; }
+
+    .rocket-wrap {
+      position: relative;
+      font-size: 5rem;
+      animation: rocketLaunch 2s ease-in forwards;
+    }
+    @keyframes rocketLaunch {
+      0%   { transform: translateY(0) scale(1); opacity: 1; }
+      60%  { transform: translateY(-30vh) scale(1.1); opacity: 1; }
+      100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+    }
+
+    .rocket-fire {
+      position: absolute;
+      bottom: -30px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.5rem;
+      animation: fireFlicker 0.15s infinite alternate;
+    }
+    @keyframes fireFlicker {
+      from { transform: translateX(-50%) scaleY(1); }
+      to   { transform: translateX(-50%) scaleY(1.3); }
+    }
+
+    .launch-text {
+      margin-top: 6rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.2rem;
+      color: rgba(240,234,248,0.6);
+      letter-spacing: 0.1em;
+      animation: pulseText 1s ease-in-out infinite alternate;
+    }
+    @keyframes pulseText {
+      from { opacity: 0.4; }
+      to   { opacity: 1; }
+    }
+
+    /* Túnel de viaje espacial */
+    .warp-lines {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      opacity: 0;
+      animation: warpAppear 0.5s 1.2s forwards;
+    }
+    @keyframes warpAppear { to { opacity: 1; } }
+
+    .warp-line {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.6), transparent);
+      transform-origin: top center;
+      animation: warpStretch 1.5s 1.2s ease-in forwards;
+    }
+    @keyframes warpStretch {
+      from { height: 0; opacity: 0; }
+      to   { height: 120vh; opacity: 0.4; }
+    }
+
+    /* =====================================================
+       SECCIÓN 2 – CARTA INTERACTIVA
+    ===================================================== */
+    #carta {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem 1.5rem;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s 0.3s, transform 1s 0.3s;
+    }
+    #carta.visible { opacity: 1; transform: translateY(0); }
+
+    /* Etiqueta sobre la carta */
+    .carta-eyebrow {
+      font-family: var(--font-body);
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--pink-glow);
+      margin-bottom: 2rem;
+      opacity: 0.8;
+    }
+
+    /* Tarjeta glassmorphism */
+    .glass-card {
+      position: relative;
+      max-width: 680px;
+      width: 100%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: clamp(2rem, 5vw, 3.5rem) clamp(1.8rem, 5vw, 3.5rem);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05) inset,
+        0 30px 80px rgba(0,0,0,0.5),
+        0 0 60px rgba(108,63,197,0.12);
+      overflow: hidden;
+    }
+
+    /* Detalles decorativos de la tarjeta */
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232,157,206,0.5), transparent);
+    }
+    .glass-card::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; right: -80px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(201,107,168,0.15), transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Icono de sobre */
+    .carta-icon {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      animation: gentlePulse 3s ease-in-out infinite;
+    }
+    @keyframes gentlePulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.07); }
+    }
+
+    /* Párrafos de la carta */
+    .carta-parrafo {
+      font-family: var(--font-display);
+      font-size: clamp(1.05rem, 2.5vw, 1.22rem);
+      font-weight: 300;
+      line-height: 1.85;
+      color: rgba(240,234,248,0.88);
+      margin-bottom: 1.4rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.7s, transform 0.7s;
+    }
+    .carta-parrafo.visible { opacity: 1; transform: translateY(0); }
+    .carta-parrafo:last-child { margin-bottom: 0; }
+
+    /* Texto destacado */
+    .highlight {
+      font-style: italic;
+      color: var(--pink-glow);
+    }
+
+    /* Firma */
+    .firma {
+      text-align: right;
+      margin-top: 2rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1rem;
+      color: rgba(240,234,248,0.45);
+      opacity: 0;
+      transition: opacity 0.7s;
+    }
+    .firma.visible { opacity: 1; }
+
+    /* Estrellas flotantes alrededor de la carta */
+    .star-deco {
+      position: absolute;
+      pointer-events: none;
+      animation: starDeco linear infinite;
+    }
+    @keyframes starDeco {
+      0%   { opacity: 0; transform: scale(0.5); }
+      50%  { opacity: 1; }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+
+    /* =====================================================
+       SECCIÓN 3 – UNIVERSO GRANDE
+    ===================================================== */
+    #universo {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 6rem 2rem;
+      max-width: 750px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s, transform 1s;
+    }
+    #universo.visible { opacity: 1; transform: translateY(0); }
+
+    .universo-line {
+      display: block;
+      width: 60px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+      margin: 0 auto 3rem;
+    }
+
+    .universo-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 300;
+      line-height: 1.25;
+      background: linear-gradient(135deg, var(--white) 30%, var(--pink-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.5rem;
+    }
+
+    .universo-text {
+      font-family: var(--font-body);
+      font-size: clamp(0.95rem, 2vw, 1.1rem);
+      color: rgba(240,234,248,0.55);
+      font-weight: 300;
+      line-height: 1.7;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* Estrellas brillantes flotantes */
+    .twinkle-field {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .twinkle {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkleAnim ease-in-out infinite;
+    }
+    @keyframes twinkleAnim {
+      0%,100% { opacity: 0; transform: scale(0.5); }
+      50%      { opacity: 1; transform: scale(1.5); box-shadow: 0 0 6px 2px rgba(255,255,255,0.7); }
+    }
+
+    /* Planetas decorativos */
+    .planet {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .planet-1 {
+      width: 120px; height: 120px;
+      background: radial-gradient(circle at 35% 35%, #7b5ea7, #2a1550);
+      top: 8%; right: 5%;
+      box-shadow: 0 0 40px rgba(108,63,197,0.25);
+      animation: planetFloat 12s ease-in-out infinite alternate;
+      opacity: 0.4;
+    }
+    .planet-2 {
+      width: 60px; height: 60px;
+      background: radial-gradient(circle at 35% 35%, #c96ba8, #6b2350);
+      bottom: 12%; left: 8%;
+      box-shadow: 0 0 25px rgba(201,107,168,0.3);
+      animation: planetFloat 9s ease-in-out infinite alternate-reverse;
+      opacity: 0.35;
+    }
+    @keyframes planetFloat {
+      from { transform: translateY(0) rotate(0deg); }
+      to   { transform: translateY(-20px) rotate(8deg); }
+    }
+
+    /* =====================================================
+       SECCIÓN 4 – BOTÓN FINAL
+    ===================================================== */
+    #final {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 4rem 2rem 8rem;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s, transform 1s;
+    }
+    #final.visible { opacity: 1; transform: translateY(0); }
+
+    .btn-final {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 1.1rem 2.8rem;
+      border: none;
+      border-radius: 100px;
+      background: linear-gradient(135deg, var(--violet), var(--rose));
+      color: #fff;
+      font-family: var(--font-body);
+      font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+      font-weight: 500;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 8px 32px rgba(108,63,197,0.4);
+    }
+    .btn-final::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--rose), var(--violet));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-final:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 48px rgba(201,107,168,0.5); }
+    .btn-final:hover::before { opacity: 1; }
+    .btn-final span { position: relative; z-index: 1; }
+
+    /* Mensaje respuesta */
+    #respuesta {
+      margin-top: 2.5rem;
+      padding: 1.5rem 2.5rem;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      display: inline-block;
+      max-width: 420px;
+      opacity: 0;
+      transform: scale(0.85) translateY(10px);
+      transition: opacity 0.6s, transform 0.6s;
+      pointer-events: none;
+    }
+    #respuesta.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+      pointer-events: auto;
+    }
+    .respuesta-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 3vw, 1.4rem);
+      font-weight: 300;
+      line-height: 1.6;
+      color: var(--pink-glow);
+    }
+    .respuesta-sub {
+      margin-top: 0.5rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: rgba(240,234,248,0.4);
+    }
+
+    /* Confetti estrellas al responder */
+    .confetti-star {
+      position: fixed;
+      pointer-events: none;
+      font-size: 1.2rem;
+      z-index: 999;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      from { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      to   { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* =====================================================
+       UTILIDADES DE ANIMACIÓN
+    ===================================================== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================
+       SCROLLBAR ESTILIZADO
+    ===================================================== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 2px; }
+
+    /* =====================================================
+       RESPONSIVE MÓVIL
+    ===================================================== */
+    @media (max-width: 480px) {
+      .glass-card { border-radius: 18px; }
+      .planet-1 { width: 70px; height: 70px; right: 2%; }
+      .planet-2 { width: 40px; height: 40px; left: 3%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       MÚSICA DE FONDO
+       Reemplaza musica.mp3 con tu archivo real
+  ========================================== -->
+  <audio id="music" loop>
+    <source src="musica.mp3" type="audio/mp3">
+  </audio>
+
+  <!-- =========================================
+       CANVAS PARA EL CAMPO DE ESTRELLAS
+  ========================================== -->
+  <canvas id="starfield"></canvas>
+
+  <!-- =========================================
+       NEBULOSAS DECORATIVAS DE FONDO
+  ========================================== -->
+  <div class="nebula nebula-1"></div>
+  <div class="nebula nebula-2"></div>
+  <div class="nebula nebula-3"></div>
+
+  <!-- =========================================
+       PLANETAS DECORATIVOS
+  ========================================== -->
+  <div class="planet planet-1"></div>
+  <div class="planet planet-2"></div>
+
+  <!-- =========================================
+       OVERLAY DE TRANSICIÓN COHETE
+  ========================================== -->
+  <div id="rocket-overlay">
+    <div class="warp-lines" id="warpLines"></div>
+    <div class="rocket-wrap">
+      🚀
+      <div class="rocket-fire">🔥</div>
+    </div>
+    <p class="launch-text">Viajando entre estrellas…</p>
+  </div>
+
+  <!-- =========================================
+       SECCIÓN 1 – LANDING SCREEN
+  ========================================== -->
+  <section id="landing">
+    <p class="landing-eyebrow">✦ Para ti ✦</p>
+    <h1 class="landing-title">Hola Dallana ✨</h1>
+    <p class="landing-sub">Hay algo que quiero mostrarte…</p>
+    <button class="btn-start" id="btnStart" onclick="iniciarViaje()">
+      <span>✦ COMENZAR ✦</span>
+    </button>
+
+    <!-- Partículas flotantes decorativas -->
+    <div id="particles"></div>
+  </section>
+
+  <!-- =========================================
+       SECCIÓN 2 – CARTA INTERACTIVA
+  ========================================== -->
+  <section id="carta" style="display:none;">
+    <p class="carta-eyebrow">✦ Una carta del espacio ✦</p>
+
+    <div class="glass-card">
+      <!-- Icono sobre -->
+      <div class="carta-icon">💌</div>
+
+      <!-- Párrafos de la carta, aparecen uno a uno -->
+      <p class="carta-parrafo" data-delay="0">
+        Desde que llegué aquí hubo algo curioso…
+        Siempre cruzábamos miradas sin decir nada,
+        <span class="highlight">como si el universo estuviera esperando el momento correcto.</span>
+      </p>
+
+      <p class="carta-parrafo" data-delay="400">
+        Y cuando por fin hablamos, entendí por qué.
+      </p>
+
+      <p class="carta-parrafo" data-delay="800">
+        Me pareces una persona muy linda — y no solo físicamente.
+        Tienes una <span class="highlight">vibra bonita</span> que da ganas de conocer con calma,
+        sin apuro, como quien descubre algo que vale la pena.
+      </p>
+
+      <p class="carta-parrafo" data-delay="1200">
+        No quiero correr ni incomodarte.
+        Solo me gustaría conocerte más: hablar contigo, reírnos,
+        compartir momentos, y ver qué puede pasar.
+      </p>
+
+      <p class="carta-parrafo" data-delay="1600">
+        Tal vez esta página sea una forma diferente de decirlo…
+        pero quería hacer algo especial para ti.
+      </p>
+
+      <p class="carta-parrafo" data-delay="2000">
+        <span class="highlight">Porque creo que vales la pena.</span>
+      </p>
+
+      <div class="firma" id="firma">— Con mucho cariño 🌙</div>
+    </div>
+
+    <!-- Estrellas decorativas alrededor de la carta -->
+    <div id="starDeco"></div>
+  </section>
+
+  <!-- =========================================
+       SECCIÓN 3 – EL UNIVERSO ES GRANDE
+  ========================================== -->
+  <section id="universo" style="display:none;">
+    <div class="twinkle-field" id="twinkleField"></div>
+    <span class="universo-line"></span>
+
+    <h2 class="universo-title">
+      El universo es enorme…<br>
+      pero curiosamente terminamos<br>
+      siendo vecinos.
+    </h2>
+
+    <p class="universo-text">
+      Y entre millones de personas,<br>
+      me gustaría empezar por conocerte a ti.
+    </p>
+  </section>
+
+  <!-- =========================================
+       SECCIÓN 4 – BOTÓN FINAL
+  ========================================== -->
+  <section id="final" style="display:none;">
+    <button class="btn-final" id="btnFinal" onclick="mostrarRespuesta()">
+      <span>¿Te gustaría que nos conociéramos más? 💫</span>
+    </button>
+
+    <div id="respuesta">
+      <p class="respuesta-text">¡Prometo que invito el helado! 🍦😄</p>
+      <p class="respuesta-sub">Ya solo falta que me digas qué sabor te gusta ✨</p>
+    </div>
+  </section>
+
+
+  <script>
+    /* =====================================================
+       CAMPO DE ESTRELLAS – CANVAS ANIMADO
+    ===================================================== */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      const ctx    = canvas.getContext('2d');
+      let stars    = [];
+      let W, H;
+
+      function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        createStars();
+      }
+
+      function createStars() {
+        stars = [];
+        const count = Math.min(Math.floor((W * H) / 2500), 350);
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x:       Math.random() * W,
+            y:       Math.random() * H,
+            r:       Math.random() * 1.4 + 0.2,
+            speed:   Math.random() * 0.25 + 0.05,
+            opacity: Math.random(),
+            phase:   Math.random() * Math.PI * 2,
+            twinkle: Math.random() * 0.02 + 0.005,
+          });
+        }
+      }
+
+      function draw(t) {
+        ctx.clearRect(0, 0, W, H);
+        stars.forEach(s => {
+          s.phase += s.twinkle;
+          const op = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${op})`;
+          ctx.fill();
+          // leve movimiento vertical
+          s.y -= s.speed;
+          if (s.y < -2) { s.y = H + 2; s.x = Math.random() * W; }
+        });
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(draw);
+    })();
+
+    /* =====================================================
+       PARTÍCULAS FLOTANTES – LANDING
+    ===================================================== */
+    (function spawnParticles() {
+      const container = document.getElementById('particles');
+      function makeParticle() {
+        const p = document.createElement('div');
+        p.className = 'float-particle';
+        const size = Math.random() * 3 + 1;
+        p.style.cssText = `
+          width:${size}px; height:${size}px;
+          left:${Math.random()*100}%;
+          bottom:${Math.random()*40}%;
+          opacity:0;
+          animation-duration:${Math.random()*4+3}s;
+          animation-delay:${Math.random()*6}s;
+        `;
+        container.appendChild(p);
+        setTimeout(() => p.remove(), 12000);
+      }
+      setInterval(makeParticle, 400);
+    })();
+
+    /* =====================================================
+       FUNCIÓN PRINCIPAL: INICIAR VIAJE (botón COMENZAR)
+    ===================================================== */
+    function iniciarViaje() {
+      // 1. Lanzar música
+      const music = document.getElementById('music');
+      music.volume = 0.5;
+      music.play().catch(() => {}); // silencia error si no hay archivo
+
+      // 2. Mostrar overlay cohete
+      const overlay = document.getElementById('rocket-overlay');
+      overlay.classList.add('active');
+      generarLineasWarp();
+
+      // 3. Ocultar landing y mostrar contenido después de la animación
+      setTimeout(() => {
+        document.getElementById('landing').style.display = 'none';
+
+        // Mostrar secciones ocultas
+        ['carta','universo','final'].forEach(id => {
+          document.getElementById(id).style.display = 'flex';
+        });
+        document.getElementById('universo').style.display = 'block';
+        document.getElementById('final').style.display = 'block';
+
+        // Quitar overlay
+        overlay.classList.remove('active');
+
+        // Iniciar animaciones con IntersectionObserver
+        initScrollAnimations();
+        initCartaAnimation();
+        spawnStarDeco();
+        createTwinkles();
+
+      }, 2600);
+    }
+
+    /* Genera las líneas del efecto warp */
+    function generarLineasWarp() {
+      const container = document.getElementById('warpLines');
+      container.innerHTML = '';
+      for (let i = 0; i < 30; i++) {
+        const line = document.createElement('div');
+        line.className = 'warp-line';
+        const angle = (i / 30) * 360;
+        line.style.cssText = `
+          transform: rotate(${angle}deg);
+          animation-delay: ${Math.random()*0.3}s;
+        `;
+        container.appendChild(line);
+      }
+    }
+
+    /* =====================================================
+       ANIMACIÓN DE LA CARTA – APARICIÓN POR PÁRRAFOS
+    ===================================================== */
+    function initCartaAnimation() {
+      const parrafos = document.querySelectorAll('.carta-parrafo');
+      const firma    = document.getElementById('firma');
+      let totalDelay = 0;
+
+      parrafos.forEach((p, i) => {
+        const delay = parseInt(p.dataset.delay) || 0;
+        totalDelay = Math.max(totalDelay, delay + 700);
+        setTimeout(() => p.classList.add('visible'), 600 + delay);
+      });
+
+      // Firma aparece al final
+      setTimeout(() => firma.classList.add('visible'), 600 + totalDelay + 200);
+    }
+
+    /* =====================================================
+       SCROLL OBSERVER – SECCIONES
+    ===================================================== */
+    function initScrollAnimations() {
+      const targets = document.querySelectorAll('#carta, #universo, #final');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            obs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      targets.forEach(t => obs.observe(t));
+
+      // Activar carta inmediatamente (está al inicio del scroll)
+      setTimeout(() => document.getElementById('carta').classList.add('visible'), 200);
+    }
+
+    /* =====================================================
+       ESTRELLAS DECORATIVAS ALREDEDOR DE LA CARTA
+    ===================================================== */
+    function spawnStarDeco() {
+      const container = document.getElementById('starDeco');
+      const symbols   = ['✦','✧','·','⋆','★'];
+
+      for (let i = 0; i < 18; i++) {
+        const s = document.createElement('div');
+        s.className  = 'star-deco';
+        s.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+        s.style.cssText = `
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          font-size:${Math.random()*10+6}px;
+          color:rgba(232,157,206,${Math.random()*0.7+0.2});
+          animation-duration:${Math.random()*4+3}s;
+          animation-delay:${Math.random()*5}s;
+        `;
+        container.appendChild(s);
+      }
+    }
+
+    /* =====================================================
+       ESTRELLAS BRILLANTES – SECCIÓN UNIVERSO
+    ===================================================== */
+    function createTwinkles() {
+      const field = document.getElementById('twinkleField');
+      for (let i = 0; i < 25; i++) {
+        const t = document.createElement('div');
+        t.className = 'twinkle';
+        t.style.cssText = `
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          animation-duration:${Math.random()*3+2}s;
+          animation-delay:${Math.random()*5}s;
+          width:${Math.random()*3+1}px;
+          height:${Math.random()*3+1}px;
+        `;
+        field.appendChild(t);
+      }
+    }
+
+    /* =====================================================
+       BOTÓN FINAL – MOSTRAR RESPUESTA + CONFETTI
+    ===================================================== */
+    function mostrarRespuesta() {
+      const resp = document.getElementById('respuesta');
+      resp.classList.add('visible');
+      document.getElementById('btnFinal').style.opacity = '0.4';
+      document.getElementById('btnFinal').style.pointerEvents = 'none';
+      lanzarConfetti();
+    }
+
+    function lanzarConfetti() {
+      const emojis = ['⭐','✨','💫','🌟','💕','🍦','🌙','✦'];
+      for (let i = 0; i < 40; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className   = 'confetti-star';
+          c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+          c.style.cssText = `
+            left:${Math.random()*100}vw;
+            top:0;
+            animation-duration:${Math.random()*2+1.5}s;
+            animation-delay:${Math.random()*1.5}s;
+            font-size:${Math.random()*1.5+0.8}rem;
+          `;
+          document.body.appendChild(c);
+          setTimeout(() => c.remove(), 4000);
+        }, i * 60);
+      }
+    }
+  </script>
+
+</body>
+</html>
